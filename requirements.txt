@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+pypdf2
+google-generativeai
+python-dotenv
+reportlab
+sqlalchemy
+passlib[bcrypt]
+python-jose[cryptography]
+requests
+beautifulsoup4

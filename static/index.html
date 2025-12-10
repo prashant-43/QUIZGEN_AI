@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+
+<body>
+    <div id="app">
+        <nav>
+            <div class="container">
+                <a href="#" class="logo" onclick="app.navigate('landing')">QuizGen AI</a>
+                <div class="nav-links" id="nav-links">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </nav>
+
+        <main class="container">
+            <!-- Landing Page -->
+            <section id="landing-page" class="active">
+                <h1>Turn Documents into<br>Interactive Quizzes Instantly</h1>
+                <p>Upload any PDF and let our AI generate challenging quizzes and flashcards to help you master the
+                    material.</p>
+                <button class="cta-button" onclick="app.navigate('auth')">Get Started</button>
+            </section>
+
+            <!-- Auth Page -->
+            <section id="auth-page">
+                <div class="auth-container">
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" onclick="app.switchAuthTab('login')">Login</button>
+                        <button class="auth-tab" onclick="app.switchAuthTab('register')">Register</button>
+                    </div>
+
+                    <form id="login-form" onsubmit="app.handleLogin(event)">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn-block">Login</button>
+                    </form>
+
+                    <form id="register-form" class="hidden" onsubmit="app.handleRegister(event)">
+                        <div class="form-group">
+                            <label>Choose Username</label>
+                            <input type="text" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Choose Password</label>
+                            <input type="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn-block">Create Account</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Dashboard -->
+            <section id="dashboard-page">
+                <h2 id="user-greeting">Welcome back!</h2>
+
+                <div class="dashboard-grid">
+                    <!-- Create Quiz Card -->
+                    <div class="card">
+                        <h3>Create New Quiz</h3>
+                        <form id="generate-form" onsubmit="app.handleGenerate(event)">
+                            <!-- Input Source Tabs -->
+                            <div class="input-tabs">
+                                <button type="button" class="input-tab active"
+                                    onclick="app.switchInputTab('pdf')">Upload PDF</button>
+                                <button type="button" class="input-tab" onclick="app.switchInputTab('text')">Paste
+                                    Text</button>
+                                <button type="button" class="input-tab" onclick="app.switchInputTab('url')">URL</button>
+                            </div>
+
+                            <!-- PDF Input -->
+                            <div id="input-pdf" class="input-section active">
+                                <div class="file-upload" onclick="document.getElementById('pdf-upload').click()">
+                                    <p id="file-name">Click to upload study Material</p>
+                                    <input type="file" id="pdf-upload" accept=".pdf" hidden
+                                        onchange="app.handleFileSelect(this)">
+                                </div>
+                            </div>
+
+                            <!-- Text Input -->
+                            <div id="input-text" class="input-section hidden">
+                                <textarea id="text-input" placeholder="Paste your study notes here..." rows="5"
+                                    style="width:100%"></textarea>
+                            </div>
+
+                            <!-- URL Input -->
+                            <div id="input-url" class="input-section hidden">
+                                <input type="url" id="url-input" placeholder="https://en.wikipedia.org/wiki/..."
+                                    style="width:100%">
+                            </div>
+
+
+                            <div class="form-group" id="mode-group">
+                                <label>Mode</label>
+                                <select name="mode">
+                                    <option value="rapid">Rapid (8 Questions)</option>
+                                    <option value="medium">Medium (15 Questions)</option>
+                                    <option value="detailed">Detailed (30 Questions)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="difficulty-group">
+                                <label>Difficulty</label>
+                                <select name="difficulty">
+                                    <option value="easy">Easy</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>What would you like to generate?</label>
+                                <select name="quiz_type" id="quiz-type-select" onchange="app.updateFormState()">
+                                    <option value="quiz">Multiple Choice Quiz</option>
+                                    <option value="flashcards">Flashcards</option>
+                                    <option value="study_guide">Smart Summaries & Notes</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn-block" id="generate-btn">Generate Quiz</button>
+                        </form>
+                    </div>
+
+                    <!-- Smart Notes Card -->
+                    <div class="card" onclick="app.navigate('notes')"
+                        style="background: linear-gradient(135deg, #FF6B6B 0%, #EE5253 100%); color: white; cursor: pointer;">
+                        <h3>Smart Summarizer</h3>
+                        <p>Generate summaries and explanations from PDFs.</p>
+                    </div>
+
+
+
+                    <!-- Dashboard Row for History -->
+                    <div class="dashboard-row">
+                        <!-- My Scores Card -->
+                        <div class="card" onclick="app.navigate('history')">
+                            <h3>Recent Activity</h3>
+                            <div id="scores-list" class="score-list">
+                                <p class="text-center">Loading scores...</p>
+                            </div>
+                        </div>
+
+                        <!-- Saved Quizzes Card -->
+                        <div class="card">
+                            <h3>Saved Quizzes</h3>
+                            <div id="quizzes-list" class="score-list">
+                                <p class="text-center">Loading quizzes...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quiz Interface -->
+            <section id="quiz-page">
+                <div class="quiz-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+
+                    <div id="question-container">
+                        <!-- Injected by JS -->
+                    </div>
+
+                    <div class="action-buttons mt-4">
+                        <button class="btn-secondary" onclick="app.navigate('dashboard')">Exit</button>
+                        <button class="cta-button" id="next-btn" onclick="app.nextQuestion()">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notes Page -->
+            <section id="notes-page">
+                <div class="container" style="max-width: 600px;">
+                    <div class="card">
+                        <h2>Smart Summarizer</h2>
+                        <form onsubmit="app.handleGenerateNotes(event)">
+                            <div class="form-group">
+                                <label>Upload PDF Document</label>
+                                <div class="file-drop-area">
+                                    <span class="file-msg" id="note-file-name">Drag and drop or click</span>
+                                    <input type="file" id="note-pdf-upload" name="file" accept=".pdf"
+                                        onchange="document.getElementById('note-file-name').textContent = this.files[0].name">
+                                </div>
+                            </div>
+
+                            <!-- Hidden input for consistent backend handing -->
+                            <input type="hidden" name="quiz_type" value="study_guide">
+
+                            <button type="submit" class="btn-block" id="generate-notes-btn">Generate Summaries</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Page -->
+            <section id="results-page">
+                <div class="results-container">
+                    <h2>Quiz Completed!</h2>
+                    <div class="score-circle">
+                        <span class="score-number" id="final-score">0%</span>
+                    </div>
+                    <p id="score-details">You got 0 out of 0 questions correct.</p>
+
+                    <div id="detailed-results" style="width: 100%; text-align: left; margin-top: 2rem;">
+                        <!-- JS renders explanations here -->
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-secondary" onclick="app.navigate('dashboard')">Back to Home</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Study Guide Page -->
+            <section id="study-guide-page">
+                <div class="container"
+                    style="max-width: 800px; background: var(--surface-color); padding: 2rem; border-radius: 16px;">
+                    <h2 class="text-center mb-4">Study Guide</h2>
+                    <div id="study-guide-content" style="white-space: pre-wrap; line-height: 1.8;"></div>
+
+                    <div class="action-buttons mt-4">
+                        <button class="btn-secondary" onclick="app.navigate('dashboard')">Back to Dashboard</button>
+                        <button class="cta-button" onclick="window.print()">Print Guide</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/script.js?v=16"></script>
+</body>
+
+</html>
